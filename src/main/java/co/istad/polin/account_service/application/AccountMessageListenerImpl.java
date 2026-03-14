@@ -2,12 +2,12 @@ package co.istad.polin.account_service.application;
 
 import co.istad.polin.account_service.application.mapper.AccountApplicationMapper;
 import co.istad.polin.account_service.application.port.message.listener.AccountMessageListener;
+import co.istad.polin.account_service.application.port.output.repository.AccountRepositoryPort;        // 👈 port
+import co.istad.polin.account_service.application.port.output.repository.AccountTypeCodeRepositoryPort; // 👈 port
+import co.istad.polin.account_service.application.port.output.repository.TransactionRepositoryPort;     // 👈 port
 import co.istad.polin.account_service.data.entity.AccountEntity;
 import co.istad.polin.account_service.data.entity.AccountTypeCodeEntity;
 import co.istad.polin.account_service.data.entity.TransactionEntity;
-import co.istad.polin.account_service.data.repository.AccountRepository;
-import co.istad.polin.account_service.data.repository.AccountTypeCodeRepository;
-import co.istad.polin.account_service.data.repository.TransactionRepository;
 import co.istad.polin.account_service.domain.event.AccountFrozenEvent;
 import co.istad.polin.account_service.domain.event.MoneyDepositedEvent;
 import co.istad.polin.account_service.domain.event.MoneyWithdrawEvent;
@@ -24,13 +24,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @Slf4j
 @RequiredArgsConstructor
-//@ProcessingGroup("account-group")
+@ProcessingGroup("account-group")
 public class AccountMessageListenerImpl implements AccountMessageListener {
 
-    private final AccountRepository accountRepository;
+    private final AccountRepositoryPort accountRepository;              // 👈 port
     private final AccountApplicationMapper accountMapper;
-    private final AccountTypeCodeRepository accountTypeCodeRepository;
-    private final TransactionRepository transactionRepository;
+    private final AccountTypeCodeRepositoryPort accountTypeCodeRepository; // 👈 port
+    private final TransactionRepositoryPort transactionRepository;      // 👈 port
 
     @Override
     @EventHandler
@@ -58,7 +58,8 @@ public class AccountMessageListenerImpl implements AccountMessageListener {
     public void on(MoneyDepositedEvent moneyDepositedEvent) {
         log.info("MoneyDepositedEvent: {}", moneyDepositedEvent);
 
-        AccountEntity accountEntity = accountRepository.findById(moneyDepositedEvent.accountId().getValue())
+        AccountEntity accountEntity = accountRepository
+                .findById(moneyDepositedEvent.accountId().getValue())
                 .orElseThrow(
                         () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found")
                 );
@@ -83,7 +84,8 @@ public class AccountMessageListenerImpl implements AccountMessageListener {
     public void on(MoneyWithdrawEvent moneyWithdrawEvent) {
         log.info("MoneyWithdrawEvent: {}", moneyWithdrawEvent);
 
-        AccountEntity accountEntity = accountRepository.findById(moneyWithdrawEvent.accountId().getValue())
+        AccountEntity accountEntity = accountRepository
+                .findById(moneyWithdrawEvent.accountId().getValue())
                 .orElseThrow(
                         () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found")
                 );
@@ -108,8 +110,11 @@ public class AccountMessageListenerImpl implements AccountMessageListener {
     public void on(AccountFrozenEvent event) {
         log.info("AccountFrozenEvent: {}", event);
 
-        AccountEntity accountEntity = accountRepository.findById(event.accountId().getValue())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+        AccountEntity accountEntity = accountRepository
+                .findById(event.accountId().getValue())
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found")
+                );
 
         accountEntity.setStatus(AccountStatus.FREEZE);
         accountEntity.setUpdatedAt(event.createdAt());

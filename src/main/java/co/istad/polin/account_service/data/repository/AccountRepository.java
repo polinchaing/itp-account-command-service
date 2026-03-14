@@ -1,9 +1,12 @@
+
 package co.istad.polin.account_service.data.repository;
 
+import co.istad.polin.account_service.application.port.output.repository.AccountRepositoryPort;
 import co.istad.polin.account_service.data.entity.AccountEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
-public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
+public interface AccountRepository extends JpaRepository<AccountEntity, UUID>,
+        AccountRepositoryPort {
 }
